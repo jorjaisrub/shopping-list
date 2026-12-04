@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:shopping_list/features/home/data/models/product.dart';
 
@@ -14,11 +15,13 @@ class AddProductDialogCustom extends StatefulWidget {
 class _AddProductDialogCustom extends State<AddProductDialogCustom> {
   final _formKey = GlobalKey<FormState>();
   final _productNameController = TextEditingController();
+  final _productPriceController = TextEditingController();
 
   @override
   void dispose() {
     super.dispose();
     _productNameController.dispose();
+    _productPriceController.dispose();
   }
 
   @override
@@ -44,6 +47,29 @@ class _AddProductDialogCustom extends State<AddProductDialogCustom> {
                 return null;
               },
             ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _productPriceController,
+              decoration: const InputDecoration(
+                labelText: 'Product price',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+              ],
+              validator: (String? value) {
+                if (value == null || value.isEmpty) {
+                  return 'The product price is required';
+                }
+                if (double.tryParse(value)! < 0) {
+                  return 'The product price cannot be less than zero';
+                }
+                return null;
+              },
+            ),
           ],
         ),
       ),
@@ -56,7 +82,11 @@ class _AddProductDialogCustom extends State<AddProductDialogCustom> {
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               widget.addProduct(
-                Product(name: _productNameController.text.trim()),
+                Product(
+                  name: _productNameController.text.trim(),
+                  price: (double.tryParse(_productPriceController.text)! * 100)
+                      .round(),
+                ),
               );
               Navigator.of(context).pop();
             }
